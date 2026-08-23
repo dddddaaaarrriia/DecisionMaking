@@ -1,0 +1,472 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>决定前快速 Check</title>
+  <style>
+    :root {
+      --bg-color: #f7f9fb;
+      --card-bg: #ffffff;
+      --primary-color: #5b7065;
+      --text-main: #2c3e50;
+      --text-sub: #7f8c8d;
+      --accent-yellow: #ecc94b;
+      --border-color: #edf2f7;
+      --input-font-size: 16px;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      background-color: var(--bg-color);
+      color: var(--text-main);
+      padding: 20px 16px;
+      line-height: 1.6;
+      max-width: 500px;
+      margin: 0 auto;
+    }
+
+    header { text-align: center; margin-bottom: 24px; }
+    header h1 { font-size: 1.25rem; font-weight: 600; color: var(--primary-color); }
+    header p { font-size: 0.85rem; color: var(--text-sub); margin-top: 4px; }
+
+    .section-card {
+      background: var(--card-bg);
+      border-radius: 12px;
+      padding: 16px;
+      margin-bottom: 16px;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.03);
+      border: 1px solid var(--border-color);
+    }
+
+    .step-title { font-size: 0.95rem; font-weight: 600; margin-bottom: 8px; color: var(--primary-color); }
+    .step-hint { font-size: 0.8rem; color: var(--text-sub); margin-bottom: 12px; }
+
+    input[type="text"] {
+      width: 100%;
+      padding: 12px;
+      border: 1px solid #e2e8f0;
+      border-radius: 8px;
+      font-size: var(--input-font-size);
+      font-family: inherit;
+      outline: none;
+      background-color: #fafafa;
+    }
+    input[type="text"]:focus { border-color: var(--primary-color); background: #fff; }
+
+    .btn-group { display: flex; gap: 8px; flex-wrap: wrap; }
+    .option-btn {
+      flex: 1;
+      padding: 12px 8px;
+      border: 1px solid var(--border-color);
+      border-radius: 8px;
+      background: #fafafa;
+      color: var(--text-main);
+      font-size: 0.85rem;
+      font-family: inherit;
+      cursor: pointer;
+      text-align: center;
+      transition: all 0.2s ease;
+      min-width: 70px;
+      min-height: 44px;
+      -webkit-appearance: none;
+      appearance: none;
+    }
+    .option-btn.active {
+      background: var(--primary-color);
+      color: #fff;
+      border-color: var(--primary-color);
+    }
+    .option-btn:focus-visible { outline: 2px solid var(--primary-color); outline-offset: 2px; }
+
+    .q-item { margin-bottom: 16px; padding-bottom: 12px; border-bottom: 1px dashed var(--border-color); }
+    .q-item:last-child { margin-bottom: 0; border-bottom: none; padding-bottom: 0; }
+    .q-label { font-size: 0.88rem; margin-bottom: 8px; font-weight: 500; }
+
+    .submit-btn {
+      width: 100%;
+      padding: 14px;
+      background: var(--primary-color);
+      color: white;
+      border: none;
+      border-radius: 8px;
+      font-size: 1rem;
+      font-family: inherit;
+      font-weight: 500;
+      cursor: pointer;
+      margin-top: 10px;
+      min-height: 48px;
+      -webkit-appearance: none;
+      appearance: none;
+    }
+    .submit-btn:disabled { opacity: 0.6; cursor: not-allowed; }
+
+    .result-box {
+      display: none;
+      background: #fff;
+      border-radius: 12px;
+      padding: 20px;
+      margin-top: 20px;
+      border: 1px solid var(--border-color);
+      animation: fadeIn 0.3s ease;
+    }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(5px); } to { opacity: 1; transform: translateY(0); } }
+
+    .result-tag { font-size: 1.1rem; font-weight: 600; margin-bottom: 8px; display: flex; align-items: center; gap: 8px; }
+    .result-desc { font-size: 0.9rem; color: #4a5568; line-height: 1.5; }
+
+    .alert-box {
+      margin-top: 12px;
+      padding: 12px;
+      background-color: #fffaf0;
+      border-left: 4px solid var(--accent-yellow);
+      border-radius: 4px;
+      font-size: 0.85rem;
+      color: #744210;
+    }
+
+    .action-row { display: flex; justify-content: space-between; margin-top: 20px; gap: 12px; }
+    .secondary-btn {
+      flex: 1;
+      padding: 10px;
+      background: transparent;
+      border: 1px solid var(--text-sub);
+      color: var(--text-sub);
+      border-radius: 8px;
+      font-size: 0.85rem;
+      font-family: inherit;
+      cursor: pointer;
+      text-align: center;
+      min-height: 44px;
+      -webkit-appearance: none;
+      appearance: none;
+    }
+
+    .history-drawer { display: none; margin-top: 20px; border-top: 1px solid var(--border-color); padding-top: 16px; }
+    .history-item {
+      font-size: 0.8rem;
+      padding: 8px;
+      background: #fff;
+      margin-bottom: 6px;
+      border-radius: 6px;
+      color: var(--text-sub);
+      display: flex;
+      justify-content: space-between;
+      gap: 8px;
+      word-break: break-word;
+    }
+    .clear-btn {
+      display: block;
+      width: 100%;
+      text-align: center;
+      font-size: 0.75rem;
+      color: #e53e3e;
+      background: none;
+      border: none;
+      margin-top: 8px;
+      padding: 8px;
+      font-family: inherit;
+      cursor: pointer;
+    }
+
+    .toast {
+      position: fixed;
+      left: 50%;
+      bottom: 32px;
+      transform: translateX(-50%);
+      background: rgba(44, 62, 80, 0.92);
+      color: #fff;
+      padding: 10px 18px;
+      border-radius: 8px;
+      font-size: 0.85rem;
+      z-index: 999;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.25s ease;
+      max-width: 90vw;
+      text-align: center;
+    }
+    .toast.show { opacity: 1; }
+  </style>
+</head>
+<body>
+
+  <header>
+    <h1>决定前快速 Check</h1>
+    <p>30 秒区分：是真的不想做，还是只是害怕？</p>
+  </header>
+
+  <form id="checkForm" onsubmit="return false;">
+    <div class="section-card">
+      <div class="step-title">① 先看事实</div>
+      <div class="step-hint">先不要解释，只写事实。</div>
+      <input type="text" id="factInput" placeholder="例如：要不要发邮件询问项目进度" required>
+    </div>
+
+    <div class="section-card">
+      <div class="step-title">② 我真正想要什么？</div>
+      <div class="btn-group" id="desireGroup" role="group" aria-label="我真正想要什么">
+        <button type="button" class="option-btn" data-val="want" role="radio" aria-checked="false">我其实想做</button>
+        <button type="button" class="option-btn" data-val="donot_want" role="radio" aria-checked="false">我其实不想做</button>
+        <button type="button" class="option-btn" data-val="unsure" role="radio" aria-checked="false">我不确定</button>
+      </div>
+    </div>
+
+    <div class="section-card">
+      <div class="step-title">③ 快速 Check</div>
+
+      <div class="q-item">
+        <div class="q-label">1. 如果没人评价我，我会做吗？</div>
+        <div class="btn-group" data-q="q1" role="group" aria-label="如果没人评价我我会做吗">
+          <button type="button" class="option-btn" data-val="yes" role="radio" aria-checked="false">会</button>
+          <button type="button" class="option-btn" data-val="no" role="radio" aria-checked="false">不会</button>
+          <button type="button" class="option-btn" data-val="unsure" role="radio" aria-checked="false">不确定</button>
+        </div>
+      </div>
+
+      <div class="q-item">
+        <div class="q-label">2. 关于别人的态度，我是有确凿事实，还是全凭自己猜想？</div>
+        <div class="btn-group" data-q="q2" role="group" aria-label="关于别人的态度">
+          <button type="button" class="option-btn" data-val="has_fact" role="radio" aria-checked="false">有确凿事实</button>
+          <button type="button" class="option-btn" data-val="unsure" role="radio" aria-checked="false">不确定 / 有迹象未证实</button>
+          <button type="button" class="option-btn" data-val="pure_guess" role="radio" aria-checked="false">全凭自己猜想</button>
+        </div>
+      </div>
+
+      <div class="q-item">
+        <div class="q-label">3. 现在是真的有现实阻碍，还是我只是害怕？</div>
+        <div class="btn-group" data-q="q3" role="group" aria-label="现实阻碍还是害怕">
+          <button type="button" class="option-btn" data-val="obstacle" role="radio" aria-checked="false">现实阻碍</button>
+          <button type="button" class="option-btn" data-val="info" role="radio" aria-checked="false">信息不足</button>
+          <button type="button" class="option-btn" data-val="fear" role="radio" aria-checked="false">害怕/紧张</button>
+          <button type="button" class="option-btn" data-val="unclear" role="radio" aria-checked="false">说不清</button>
+        </div>
+      </div>
+
+      <div class="q-item">
+        <div class="q-label">4. 我可以先去问一次或者试一次吗？</div>
+        <div class="btn-group" data-q="q4" role="group" aria-label="可以先去问一次或者试一次吗">
+          <button type="button" class="option-btn" data-val="yes" role="radio" aria-checked="false">可以</button>
+          <button type="button" class="option-btn" data-val="no" role="radio" aria-checked="false">不可以</button>
+        </div>
+      </div>
+    </div>
+
+    <button type="button" class="submit-btn" id="submitBtn" onclick="calculateResult()">看结果</button>
+  </form>
+
+  <div class="result-box" id="resultBox" aria-live="polite">
+    <div class="result-tag" id="resultTag"></div>
+    <div class="result-desc" id="resultDesc"></div>
+
+    <div class="alert-box" id="alertBox" style="display: none;">
+      <strong>提醒：</strong>我是不是在替别人拒绝自己？<br>
+      先不要替别人做决定，试着悄悄做一小步。
+    </div>
+
+    <div class="action-row">
+      <button type="button" class="secondary-btn" onclick="resetForm()">重新开始</button>
+      <button type="button" class="secondary-btn" id="historyToggleBtn" onclick="toggleHistory()">历史记录</button>
+    </div>
+
+    <div class="history-drawer" id="historyDrawer"></div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    // 选项按钮单选交互（事件委托）
+    document.querySelectorAll('.btn-group').forEach(group => {
+      group.addEventListener('click', (e) => {
+        const btn = e.target.closest('.option-btn');
+        if (!btn) return;
+        group.querySelectorAll('.option-btn').forEach(b => {
+          b.classList.remove('active');
+          b.setAttribute('aria-checked', 'false');
+        });
+        btn.classList.add('active');
+        btn.setAttribute('aria-checked', 'true');
+      });
+    });
+
+    function getSelectedValue(groupSelector) {
+      const activeBtn = document.querySelector(groupSelector + ' .option-btn.active');
+      return activeBtn ? activeBtn.getAttribute('data-val') : null;
+    }
+
+    // 非阻塞轻提示，替代 alert()
+    let toastTimer = null;
+    function showToast(msg) {
+      const toast = document.getElementById('toast');
+      toast.textContent = msg;
+      toast.classList.add('show');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => toast.classList.remove('show'), 2200);
+    }
+
+    // HTML 转义，防止历史记录渲染时被注入
+    function escapeHtml(str) {
+      const map = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' };
+      return String(str).replace(/[&<>"']/g, ch => map[ch]);
+    }
+
+    // localStorage 安全包装
+    function safeGetHistory() {
+      try {
+        return JSON.parse(localStorage.getItem('check_history') || '[]');
+      } catch (e) {
+        return [];
+      }
+    }
+    function safeSetHistory(history) {
+      try {
+        localStorage.setItem('check_history', JSON.stringify(history));
+        return true;
+      } catch (e) {
+        showToast('本地存储不可用，历史记录未保存');
+        return false;
+      }
+    }
+
+    // 提交节流锁：防止连击产生重复历史记录
+    let submitting = false;
+    function calculateResult() {
+      if (submitting) return;
+
+      const fact = document.getElementById('factInput').value.trim();
+      const desire = getSelectedValue('#desireGroup');
+      const q1 = getSelectedValue('[data-q="q1"]');
+      const q2 = getSelectedValue('[data-q="q2"]');
+      const q3 = getSelectedValue('[data-q="q3"]');
+      const q4 = getSelectedValue('[data-q="q4"]');
+
+      if (!fact || !desire || !q1 || !q2 || !q3 || !q4) {
+        showToast('请完整填写事实并完成所有 Check 选项');
+        return;
+      }
+
+      submitting = true;
+      const submitBtn = document.getElementById('submitBtn');
+      submitBtn.disabled = true;
+
+      let resultType = '';
+      let resultText = '';
+      let tagText = '';
+
+      // === MECE 完备性决策树 ===
+
+      // 1. 一票否决硬边界 → 🔵 暂时不做
+      if (desire === 'donot_want' || q1 === 'no' || (q3 === 'obstacle' && q4 === 'no')) {
+        resultType = 'blue';
+        tagText = '🔵 暂时不做';
+        if (desire === 'donot_want') {
+          resultText = '你认真考虑后发现自己其实不想做。尊重这份感受，暂时放下也是明确的决定。';
+        } else if (q1 === 'no') {
+          resultText = '即使去掉外界评价你也不会做——说明动力并非来自内心。暂时放下，不必勉强。';
+        } else {
+          resultText = '存在现实层面的硬阻碍，且暂时没有低成本试探的空间。搁置是务实的决定。';
+        }
+      }
+      // 2. 事实/数据验证层 → 🟡 先确认
+      else if (q3 === 'info' || (q3 === 'obstacle' && q4 === 'yes') || (desire === 'unsure' && q1 === 'unsure')) {
+        resultType = 'yellow';
+        tagText = '🟡 先确认';
+        resultText = '存在某些客观不确定性。既然有尝试的空间，不如先问一句或做个低成本验证，探明边界再决定。';
+      }
+      // 3. 行动层 → 🟢 可以去做
+      else {
+        resultType = 'green';
+        tagText = '🟢 可以去做';
+        if (q3 === 'fear') {
+          resultText = '你其实有做的意愿，阻碍你的主要是心理上的紧张或脑补的恐惧。试着悄悄做一小步，行动会帮你破局。';
+        } else {
+          resultText = '你有做的意愿，也没有不可逾越的现实阻碍。先迈一小步，把决定交给行动本身。';
+        }
+      }
+
+      document.getElementById('resultTag').textContent = tagText;
+      document.getElementById('resultDesc').textContent = resultText;
+
+      const alertBox = document.getElementById('alertBox');
+      alertBox.style.display = (q2 !== 'has_fact' && resultType === 'green') ? 'block' : 'none';
+
+      document.getElementById('resultBox').style.display = 'block';
+      window.scrollTo({ top: document.getElementById('resultBox').offsetTop - 20, behavior: 'smooth' });
+
+      saveHistory(fact, tagText);
+
+      setTimeout(() => {
+        submitting = false;
+        submitBtn.disabled = false;
+      }, 400);
+    }
+
+    // 存储最新 10 条历史记录
+    function saveHistory(fact, resultTag) {
+      let history = safeGetHistory();
+      const newRecord = {
+        fact: fact.length > 15 ? fact.substring(0, 15) + '...' : fact,
+        result: resultTag,
+        time: new Date().toLocaleString('zh-CN', { month: 'numeric', day: 'numeric', hour: '2-digit', minute: '2-digit' })
+      };
+      history.unshift(newRecord);
+      if (history.length > 10) history = history.slice(0, 10);
+      safeSetHistory(history);
+      updateHistoryCount();
+    }
+
+    function updateHistoryCount() {
+      const history = safeGetHistory();
+      document.getElementById('historyToggleBtn').textContent = '历史记录 (' + history.length + '/10)';
+    }
+
+    function toggleHistory() {
+      const drawer = document.getElementById('historyDrawer');
+      if (drawer.style.display === 'block') {
+        drawer.style.display = 'none';
+        return;
+      }
+      renderHistoryUI();
+      drawer.style.display = 'block';
+    }
+
+    function renderHistoryUI() {
+      const drawer = document.getElementById('historyDrawer');
+      const history = safeGetHistory();
+      if (history.length === 0) {
+        drawer.innerHTML = '<div style="text-align:center; font-size:0.8rem; color:#a0aec0;">暂无记录</div>';
+      } else {
+        drawer.innerHTML = history.map(function (item) {
+          return '<div class="history-item">'
+            + '<span>' + escapeHtml(item.fact) + '</span>'
+            + '<span><strong>' + escapeHtml(item.result) + '</strong> <small>(' + escapeHtml(item.time) + ')</small></span>'
+            + '</div>';
+        }).join('') + '<button type="button" class="clear-btn" onclick="clearHistory()">清空历史记录</button>';
+      }
+    }
+
+    function clearHistory() {
+      if (confirm('确定要清空所有历史记录吗？')) {
+        try { localStorage.removeItem('check_history'); } catch (e) {}
+        renderHistoryUI();
+        updateHistoryCount();
+        showToast('已清空历史记录');
+      }
+    }
+
+    function resetForm() {
+      document.getElementById('checkForm').reset();
+      document.querySelectorAll('.option-btn').forEach(btn => {
+        btn.classList.remove('active');
+        btn.setAttribute('aria-checked', 'false');
+      });
+      document.getElementById('resultBox').style.display = 'none';
+      document.getElementById('historyDrawer').style.display = 'none';
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    updateHistoryCount();
+  </script>
+</body>
+</html>
